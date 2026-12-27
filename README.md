@@ -80,11 +80,11 @@ Password: admin
 ```
 
 Apache Kafka 
-```
+
 Connection Id: kafka_default 
 Connection Type: Apache Kafka
 Config Dict:
-json
+```
 {
   "bootstrap.servers": "kafka:9092",
   "group.id": "airflow_kafka_watcher_group",
