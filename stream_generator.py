@@ -10,7 +10,7 @@ import sys
 from itertools import cycle
 
 # Configuration
-CSV_PATH = os.path.join(os.path.dirname(os.path.abspath(__file__)), "data", "coffee_pods.csv.gz")
+CSV_PATH = os.path.join(os.path.dirname(os.path.abspath(__file__)), "coffee_pods.csv.gz")
 TOPIC = "coffee_pod_capsule_stream"
 CONTAINER = "kafka-kraft-single"
 
