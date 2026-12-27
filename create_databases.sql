@@ -165,13 +165,13 @@ CREATE VIEW staging.coffee_valid_view
     geography_label String,
     observed_date Date,
     product_name String,
-    quantity_value UInt16,
+    quantity_value UInt32,
     quantity_unit Enum8('units' = 1, 'unknown' = 2),
     quantity_name String,
     price_amount Decimal(10, 2),
     currency_code String,
     normalized_price_amount Nullable(Decimal(10, 2)),
-    normalized_quantity_value Nullable(UInt8),
+    normalized_quantity_value Nullable(UInt32),
     normalized_quantity_unit Enum8('units' = 1, 'unknown' = 2),
     raw_record_inserted_at DateTime64(3, 'Europe/Moscow')
 )
@@ -189,12 +189,12 @@ SELECT
     geography_id, geography_label,
     toDateOrNull(observed_date) AS observed_date,
     product_name,
-    toUInt16(toFloat64OrNull(quantity_value)) AS quantity_value,
+    toUInt32(toFloat64OrNull(quantity_value)) AS quantity_value,
     quantity_unit, quantity_name,
     toDecimal64(toFloat64OrNull(price_amount), 2) AS price_amount,
     currency_code,
     toDecimal64(toFloat64OrNull(normalized_price_amount), 2) AS normalized_price_amount,
-    toUInt8(toFloat64OrNull(normalized_quantity_value)) AS normalized_quantity_value,
+    toUInt32(toFloat64OrNull(normalized_quantity_value)) AS normalized_quantity_value,
     normalized_quantity_unit,
     record_inserted_at AS raw_record_inserted_at
 FROM q0 yt
@@ -296,7 +296,7 @@ CREATE TABLE IF NOT EXISTS storage.coffee_clean
     geography_label LowCardinality(String),
     observed_date Date,
     product_name LowCardinality(String),
-    quantity_value UInt16,
+    quantity_value UInt32,
     quantity_unit Enum8(
     	'units' = 1, 
     	'unknown' = 2
@@ -305,7 +305,7 @@ CREATE TABLE IF NOT EXISTS storage.coffee_clean
     price_amount Decimal(10, 2),
     currency_code LowCardinality(String),
     normalized_price_amount Nullable(Decimal(10, 2)),
-    normalized_quantity_value Nullable(UInt8),
+    normalized_quantity_value Nullable(UInt32),
     normalized_quantity_unit Enum8(
     	'units' = 1,
     	'unknown' = 2
@@ -364,7 +364,7 @@ CREATE TABLE data_marts.coffee_price_region_day
     min_price AggregateFunction(min, Decimal(10,2)),
     max_price AggregateFunction(max, Decimal(10,2)),
     quantile95_price AggregateFunction(quantileTDigest(0.95), Float64),
-    total_packages AggregateFunction(sum, UInt16)
+    total_packages AggregateFunction(sum, UInt32)
 )
 ENGINE = AggregatingMergeTree
 PARTITION BY toYYYYMM(observed_date)
@@ -376,7 +376,7 @@ DROP VIEW IF EXISTS data_marts.mv_coffee_price_region_day;
 CREATE MATERIALIZED VIEW data_marts.mv_coffee_price_region_day
 TO data_marts.coffee_price_region_day
 (
-    observed_date Date,
+	observed_date Date,
     geography_label LowCardinality(String),
     product_name LowCardinality(String),
     observations AggregateFunction(count),
@@ -385,11 +385,11 @@ TO data_marts.coffee_price_region_day
     min_price AggregateFunction(min, Decimal(10,2)),
     max_price AggregateFunction(max, Decimal(10,2)),
     quantile95_price AggregateFunction(quantileTDigest(0.95), Float64),
-    total_packages AggregateFunction(sum, UInt16)
+    total_packages AggregateFunction(sum, UInt32)
 )
 AS
 SELECT
-    observed_date,
+   	observed_date,
     geography_label,
     product_name,
     countState() AS observations,
@@ -434,7 +434,7 @@ CREATE TABLE data_marts.coffee_price_product_day
     min_price AggregateFunction(min, Decimal(10,2)),
     max_price AggregateFunction(max, Decimal(10,2)),
     quantile95_price AggregateFunction(quantileTDigest(0.95), Float64),
-    total_packages AggregateFunction(sum, UInt16)
+    total_packages AggregateFunction(sum, UInt32)
 )
 ENGINE = AggregatingMergeTree
 PARTITION BY toYYYYMM(observed_date)
@@ -446,7 +446,7 @@ DROP VIEW IF EXISTS data_marts.mv_coffee_price_product_day;
 CREATE MATERIALIZED VIEW data_marts.mv_coffee_price_product_day
 TO data_marts.coffee_price_product_day
 (
-    observed_date Date,
+	observed_date Date,
     product_name LowCardinality(String),
     observations AggregateFunction(count),
     regions AggregateFunction(countDistinct, LowCardinality(String)),
@@ -455,11 +455,11 @@ TO data_marts.coffee_price_product_day
     min_price AggregateFunction(min, Decimal(10,2)),
     max_price AggregateFunction(max, Decimal(10,2)),
     quantile95_price AggregateFunction(quantileTDigest(0.95), Float64),
-    total_packages AggregateFunction(sum, UInt16)
+    total_packages AggregateFunction(sum, UInt32)
 )
 AS
 SELECT
-    observed_date,
+   	observed_date,
     product_name,
     countState() AS observations,
     countDistinctState(geography_label) AS regions,
@@ -489,4 +489,3 @@ SELECT
     sumMerge(total_packages) AS total_packages
 FROM data_marts.coffee_price_product_day
 GROUP BY observed_date, product_name;
-
