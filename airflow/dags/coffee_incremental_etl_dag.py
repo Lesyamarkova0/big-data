@@ -147,7 +147,7 @@ with DAG(
                 max_raw_time = max_raw_time_raw
 
             max_target_time = hook.get_first(
-                "SELECT max(raw_record_inserted_at) FROM storage.coffee_clean"
+                "SELECT max(raw_record_inserted_at) FROM staging.coffee_errors"
             )[0]
 
             max_target_time = max_target_time or datetime(1970, 1, 1)
@@ -223,3 +223,4 @@ with DAG(
     # 2. Явно прописываем всю цепочку
     wait_for_new_raw_data >> load_result["max_raw_inserted_at"] >> load_result["valid"] >> check_task >> notify_task
     wait_for_new_raw_data >> load_result["max_raw_inserted_at"] >> load_result["errors"] >> check_task >> notify_task
+
