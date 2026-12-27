@@ -78,15 +78,17 @@ ClickHouse (click_test):
 > - Password: admin
 
 
-Apache Kafka (kafka_default), тип Apache Kafka, поле Config Dict:
-
-json
-{
-  "bootstrap.servers": "kafka:9092",
-  "group.id": "airflow_kafka_watcher_group",
-  "security.protocol": "PLAINTEXT",
-  "auto.offset.reset": "earliest"
-}
+Apache Kafka 
+> Connection Id: kafka_default 
+> Connection Type: Apache Kafka
+> Config Dict:
+> > json
+> > {
+> > > "bootstrap.servers": "kafka:9092",
+> > > "group.id": "airflow_kafka_watcher_group",
+> > > "security.protocol": "PLAINTEXT",
+> > > "auto.offset.reset": "earliest"
+> > }
 
 Включите оба DAG-а:
 
@@ -121,14 +123,16 @@ SELECT 'errors', count() FROM staging.coffee_errors;
 
 Распределение ошибок по причинам:
 
-sql
+```sql
 SELECT error_reason, count() AS cnt
 FROM staging.coffee_errors
 GROUP BY error_reason
 ORDER BY cnt DESC;
+```
+
 Проверка аналитической витрины через -Merge:
 
-sql
+```sql
 SELECT observed_date, geography_label, product_name,
        countMerge(observations) AS events,
        round(avgMerge(average_price), 2) AS avg_price
@@ -136,3 +140,4 @@ FROM data_marts.coffee_price_region_day
 GROUP BY observed_date, geography_label, product_name
 ORDER BY observed_date DESC
 LIMIT 10;
+```
