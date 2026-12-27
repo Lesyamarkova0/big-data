@@ -70,25 +70,28 @@ docker exec -it kafka-kraft-single /opt/kafka/bin/kafka-topics.sh \
 Создайте два подключения во вкладке Admin → Connections:
 
 ClickHouse (click_test):
-> - Connection Id: click_test
-> - Connection Type: ClickHouse
-> - Host: <ваш_IP>
-> - Port: 8123
-> - Login: admin
-> - Password: admin
-
+```
+Connection Id: click_test
+Connection Type: ClickHouse
+Host: <ваш_IP>
+Port: 8123
+Login: admin
+Password: admin
+```
 
 Apache Kafka 
-> Connection Id: kafka_default 
-> Connection Type: Apache Kafka
-> Config Dict:
-> > json
-> > {
-> > > "bootstrap.servers": "kafka:9092",
-> > > "group.id": "airflow_kafka_watcher_group",
-> > > "security.protocol": "PLAINTEXT",
-> > > "auto.offset.reset": "earliest"
-> > }
+```
+Connection Id: kafka_default 
+Connection Type: Apache Kafka
+Config Dict:
+json
+{
+  "bootstrap.servers": "kafka:9092",
+  "group.id": "airflow_kafka_watcher_group",
+  "security.protocol": "PLAINTEXT",
+  "auto.offset.reset": "earliest"
+}
+```
 
 Включите оба DAG-а:
 
