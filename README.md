@@ -80,8 +80,11 @@ Password: admin
 ```
 
 **Apache Kafka**
+```
 Connection Id: kafka_default 
 Connection Type: Apache Kafka
+```
+
 Config Dict:
 ```
 {
@@ -94,22 +97,21 @@ Config Dict:
 
 Включите оба DAG-а:
 
-coffee_incremental_etl_dag
-coffee_kafka_watcher_dag
+- **coffee_incremental_etl_dag**
+- **coffee_kafka_watcher_dag**
 
-7. Отправка данных в Kafka
+## 6. Отправка данных в Kafka
+
 Запустите генератор из корня проекта:
 
-bash
-python3 producer/stream_generator.py
-Генератор читает датасет data/coffee_pods.csv (или .csv.gz) и отправляет сообщения в топик coffee_pod_capsule_stream в формате JSONEachRow. Каждое 25-е сообщение — синтаксически битый JSON, каждое 10-е (кроме кратных 25) — бизнес-ошибка (невалидная дата, неположительная цена, пустые обязательные поля и т.п.).
+```bash
+python3 ~/stream_generator.py
+```
 
-
-8. Остановка стенда
-bash
-docker compose --env-file .env \
-  -f docker-compose-clickhouse-airflow-kafka-final.yaml down
-
+## 7. Остановка стенда
+```bash
+sudo docker compose -f docker-compose-clickhouse-airflow-kafka.yaml down
+```
 
 ## Проверка результата
 В DBeaver или через clickhouse-client выполните:
