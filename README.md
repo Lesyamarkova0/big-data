@@ -64,18 +64,18 @@ docker exec -it kafka-kraft-single /opt/kafka/bin/kafka-topics.sh \
 ## 5. Настройка соединений в Airflow
 Перейдите по адресу: http://<ваш_IP>:8080
 
-login: airflow
-password: airflow
+- **login:** `airflow`
+- **password:** `airflow`
 
 Создайте два подключения во вкладке Admin → Connections:
 
 ClickHouse (click_test):
-Connection Id: click_test
-Connection Type: ClickHouse
-Host: <ваш_IP>
-Port: 8123
-Login: admin
-Password: admin
+>Connection Id: click_test
+>Connection Type: ClickHouse
+>Host: <ваш_IP>
+>Port: 8123
+>Login: admin
+>Password: admin
 
 
 Apache Kafka (kafka_default), тип Apache Kafka, поле Config Dict:
