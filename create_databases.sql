@@ -364,7 +364,7 @@ CREATE TABLE data_marts.coffee_price_region_day
     min_price AggregateFunction(min, Decimal(10,2)),
     max_price AggregateFunction(max, Decimal(10,2)),
     quantile95_price AggregateFunction(quantileTDigest(0.95), Float64),
-    total_packages AggregateFunction(sum, UInt32)
+    total_packages AggregateFunction(sum, UInt16)
 )
 ENGINE = AggregatingMergeTree
 PARTITION BY toYYYYMM(observed_date)
@@ -385,7 +385,7 @@ TO data_marts.coffee_price_region_day
     min_price AggregateFunction(min, Decimal(10,2)),
     max_price AggregateFunction(max, Decimal(10,2)),
     quantile95_price AggregateFunction(quantileTDigest(0.95), Float64),
-    total_packages AggregateFunction(sum, UInt32)
+    total_packages AggregateFunction(sum, UInt16)
 )
 AS
 SELECT
@@ -434,7 +434,7 @@ CREATE TABLE data_marts.coffee_price_product_day
     min_price AggregateFunction(min, Decimal(10,2)),
     max_price AggregateFunction(max, Decimal(10,2)),
     quantile95_price AggregateFunction(quantileTDigest(0.95), Float64),
-    total_packages AggregateFunction(sum, UInt32)
+    total_packages AggregateFunction(sum, UInt16)
 )
 ENGINE = AggregatingMergeTree
 PARTITION BY toYYYYMM(observed_date)
@@ -455,7 +455,7 @@ TO data_marts.coffee_price_product_day
     min_price AggregateFunction(min, Decimal(10,2)),
     max_price AggregateFunction(max, Decimal(10,2)),
     quantile95_price AggregateFunction(quantileTDigest(0.95), Float64),
-    total_packages AggregateFunction(sum, UInt32)
+    total_packages AggregateFunction(sum, UInt16)
 )
 AS
 SELECT
