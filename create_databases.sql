@@ -67,7 +67,7 @@ CREATE TABLE IF NOT EXISTS staging.coffee_raw
     _message_timestamp Nullable(DateTime64(3, 'Europe/Moscow')),
     record_inserted_at DateTime64(3, 'Europe/Moscow') DEFAULT now64(3, 'Europe/Moscow'),
     _topic LowCardinality(String),
-    _partition UInt64,
+    _partition UInt8,
     _offset UInt64,
     _error Nullable(String),
     _raw_message Nullable(String)
@@ -131,7 +131,7 @@ CREATE TABLE IF NOT EXISTS staging.coffee_errors
     record_inserted_at DateTime64(3, 'Europe/Moscow') DEFAULT now64(3, 'Europe/Moscow'),
     raw_record_inserted_at DateTime64(3, 'Europe/Moscow'),
     _topic LowCardinality(String),
-    _partition UInt64,
+    _partition UInt8,
     _offset UInt64,
     _error Nullable(String),
     _raw_message Nullable(String),
@@ -165,13 +165,13 @@ CREATE VIEW staging.coffee_valid_view
     geography_label String,
     observed_date Date,
     product_name String,
-    quantity_value UInt32,
+    quantity_value UInt16,
     quantity_unit Enum8('units' = 1, 'unknown' = 2),
     quantity_name String,
     price_amount Decimal(10, 2),
     currency_code String,
     normalized_price_amount Nullable(Decimal(10, 2)),
-    normalized_quantity_value Nullable(UInt32),
+    normalized_quantity_value Nullable(UInt8),
     normalized_quantity_unit Enum8('units' = 1, 'unknown' = 2),
     raw_record_inserted_at DateTime64(3, 'Europe/Moscow')
 )
@@ -189,12 +189,12 @@ SELECT
     geography_id, geography_label,
     toDateOrNull(observed_date) AS observed_date,
     product_name,
-    toUInt32(toFloat64OrNull(quantity_value)) AS quantity_value,
+    toUInt16(toFloat64OrNull(quantity_value)) AS quantity_value,
     quantity_unit, quantity_name,
     toDecimal64(toFloat64OrNull(price_amount), 2) AS price_amount,
     currency_code,
     toDecimal64(toFloat64OrNull(normalized_price_amount), 2) AS normalized_price_amount,
-    toUInt32(toFloat64OrNull(normalized_quantity_value)) AS normalized_quantity_value,
+    toUInt8(toFloat64OrNull(normalized_quantity_value)) AS normalized_quantity_value,
     normalized_quantity_unit,
     record_inserted_at AS raw_record_inserted_at
 FROM q0 yt
@@ -234,7 +234,7 @@ CREATE VIEW staging.coffee_errors_view
     record_inserted_at DateTime64(3, 'Europe/Moscow'),
     raw_record_inserted_at DateTime64(3, 'Europe/Moscow'),
     _topic LowCardinality(String),
-    _partition UInt64,
+    _partition UInt8,
     _offset UInt64,
     _error Nullable(String),
     _raw_message Nullable(String),
@@ -296,7 +296,7 @@ CREATE TABLE IF NOT EXISTS storage.coffee_clean
     geography_label LowCardinality(String),
     observed_date Date,
     product_name LowCardinality(String),
-    quantity_value UInt32,
+    quantity_value UInt16,
     quantity_unit Enum8(
     	'units' = 1, 
     	'unknown' = 2
@@ -305,7 +305,7 @@ CREATE TABLE IF NOT EXISTS storage.coffee_clean
     price_amount Decimal(10, 2),
     currency_code LowCardinality(String),
     normalized_price_amount Nullable(Decimal(10, 2)),
-    normalized_quantity_value Nullable(UInt32),
+    normalized_quantity_value Nullable(UInt8),
     normalized_quantity_unit Enum8(
     	'units' = 1,
     	'unknown' = 2
