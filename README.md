@@ -12,6 +12,7 @@
 
 ```bash
 cd big-data
+```
 
 В файле `.env` замените IP-адрес виртуальной машины на свой. Проверить его можно командой:
 
@@ -19,69 +20,63 @@ cd big-data
 ip a
 ```
 
+## 2. Запуск контейнеров
 Из корня проекта выполните:
 
 ```
-docker compose \
-  -f docker-compose-clickhouse-airflow-kafka-final.yaml up -d 
+sudo docker compose -f docker-compose-clickhouse-airflow-kafka.yaml up -d
 ```
 
 Проверьте состояние контейнеров:
 
 ```bash
-docker compose \
-  -f docker-compose-clickhouse-airflow-kafka-final.yaml up -d ps
-
+sudo docker compose -f docker-compose-clickhouse-airflow-kafka-final.yaml ps
 ```
 
-4. Инициализация ClickHouse
-Из корня проекта выполните команду, которая запустит скрипт инициализации баз данных, таблиц, представлений, индексов, проекций и витрин:
+## 3. Инициализация ClickHouse
+Из корня проекта выполните скрипт create_databases.sql. Он создаёт базы staging, storage, data_marts, все таблицы, представления, индексы, проекции и витрины:
 
+```bash
+sudo docker compose -f docker-compose-clickhouse-airflow-kafka-final.yaml \
+  exec -T clickhouse-single-node \
+  clickhouse-client --multiquery < create_databases.sql
+```
 
-
-5. Создание топика в Kafka
-bash
-docker exec kafka-kraft-single \
-  /opt/kafka/bin/kafka-topics.sh \
-  --bootstrap-server localhost:9092 \
+## 4. Создание топика в Kafka
+```bash
+docker exec -it kafka-kraft-single /opt/kafka/bin/kafka-topics.sh \
+  --bootstrap-server kafka:9092 \
   --create \
-  --if-not-exists \
   --topic coffee_pod_capsule_stream \
   --partitions 3 \
   --replication-factor 1
+```
+
 Проверить, что топик создан с 3 партициями:
 
-bash
-docker exec kafka-kraft-single \
-  /opt/kafka/bin/kafka-topics.sh \
-  --bootstrap-server localhost:9092 \
+```bash
+docker exec -it kafka-kraft-single /opt/kafka/bin/kafka-topics.sh \
+  --bootstrap-server kafka:9092 \
   --describe \
   --topic coffee_pod_capsule_stream
+```
   
-6. Настройка Airflow
+## 5. Настройка соединений в Airflow
 Перейдите по адресу: http://<ваш_IP>:8080
 
 login: airflow
-
 password: airflow
 
 Создайте два подключения во вкладке Admin → Connections:
 
 ClickHouse (click_test):
-
 Connection Id: click_test
-
 Connection Type: ClickHouse
-
 Host: <ваш_IP>
-
 Port: 8123
-
 Login: admin
-
 Password: admin
 
-Schema: default
 
 Apache Kafka (kafka_default), тип Apache Kafka, поле Config Dict:
 
@@ -93,7 +88,7 @@ json
   "auto.offset.reset": "earliest"
 }
 
-Включите (снимите с паузы) оба DAG-а:
+Включите оба DAG-а:
 
 coffee_incremental_etl_dag
 coffee_kafka_watcher_dag
@@ -110,17 +105,19 @@ python3 producer/stream_generator.py
 bash
 docker compose --env-file .env \
   -f docker-compose-clickhouse-airflow-kafka-final.yaml down
-Проверка результата
-В DBeaver или через clickhouse-client:
 
-sql
+
+## Проверка результата
+В DBeaver или через clickhouse-client выполните:
+
+```sql
 -- Баланс по трём слоям: raw = clean + errors
 SELECT 'raw' AS layer, count() AS rows_cnt FROM staging.coffee_raw
 UNION ALL
 SELECT 'clean', count() FROM storage.coffee_clean
 UNION ALL
 SELECT 'errors', count() FROM staging.coffee_errors;
-Должен выполняться баланс raw = clean + errors (например, 50 200 = 44 176 + 6 024).
+```
 
 Распределение ошибок по причинам:
 
