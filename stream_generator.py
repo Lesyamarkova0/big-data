@@ -1,6 +1,8 @@
 #!/usr/bin/env python3
 
 import csv
+import gzip
+import os
 import json
 import subprocess
 import time
@@ -8,7 +10,7 @@ import sys
 from itertools import cycle
 
 # Configuration
-CSV_PATH = "/home/olesya/costinflation-coffee-pods-capsules-retail-prices-raw-2026-07-13-to-2026-08-10.csv"
+CSV_PATH = os.path.join(os.path.dirname(os.path.abspath(__file__)), "data", "coffee_pods.csv.gz")
 TOPIC = "coffee_pod_capsule_stream"
 CONTAINER = "kafka-kraft-single"
 
@@ -46,7 +48,8 @@ broken_json_count = 0
 batch = []
 
 try:
-    with open(CSV_PATH, "r", encoding="utf-8-sig", newline="") as file:
+    opener = gzip.open if CSV_PATH.endswith(".gz") else open
+    with opener(CSV_PATH, "rt", encoding="utf-8-sig", newline="") as file:
         reader = csv.DictReader(file)
         rows = list(reader)
         
