@@ -69,7 +69,7 @@ docker exec -it kafka-kraft-single /opt/kafka/bin/kafka-topics.sh \
 
 Создайте два подключения во вкладке Admin → Connections:
 
-ClickHouse (click_test):
+**ClickHouse**
 ```
 Connection Id: click_test
 Connection Type: ClickHouse
@@ -79,8 +79,7 @@ Login: admin
 Password: admin
 ```
 
-Apache Kafka 
-
+**Apache Kafka**
 Connection Id: kafka_default 
 Connection Type: Apache Kafka
 Config Dict:
