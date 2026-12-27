@@ -24,7 +24,7 @@ ip a
 Из корня проекта выполните:
 
 ```
-sudo docker compose -f docker-compose-clickhouse-airflow-kafka.yaml up -d
+sudo docker compose -f docker-compose-clickhouse-airflow-kafka-final.yaml up -d
 ```
 
 Проверьте состояние контейнеров:
@@ -86,7 +86,7 @@ Connection Type: Apache Kafka
 ```
 
 Config Dict:
-```
+```json
 {
   "bootstrap.servers": "kafka:9092",
   "group.id": "airflow_kafka_watcher_group",
@@ -105,18 +105,18 @@ Config Dict:
 Запустите генератор из корня проекта:
 
 ```bash
-python3 ~/stream_generator.py
+python3 stream_generator.py
 ```
 
 ## 7. Остановка стенда
 ```bash
-sudo docker compose -f docker-compose-clickhouse-airflow-kafka.yaml down
+sudo docker compose -f docker-compose-clickhouse-airflow-kafka-final.yaml down
 ```
 
 ## Проверка результата
 В DBeaver или через clickhouse-client выполните:
 
--- Баланс по трём слоям: raw = clean + errors
+Баланс по трём слоям: raw = clean + errors
 
 ```sql
 SELECT 'raw' AS layer, count() AS cnt FROM staging.coffee_raw
