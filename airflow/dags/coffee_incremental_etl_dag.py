@@ -65,7 +65,7 @@ with DAG(
             task_id="get_max_raw_inserted_at",
             conn_id=CLICKHOUSE_CONN_ID,
             sql="""
-                SELECT COALESCE(max(record_inserted_at), toDateTime64('1970-01-01 00:00:00.000', 3, 'Europe/Moscow')) AS max_raw_inserted_at
+                SELECT max(record_inserted_at) AS max_raw_inserted_at
                 FROM staging.coffee_raw
                 WHERE record_inserted_at > (
                     SELECT max(raw_record_inserted_at)
