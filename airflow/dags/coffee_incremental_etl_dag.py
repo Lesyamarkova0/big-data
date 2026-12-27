@@ -46,7 +46,7 @@ with DAG(
             SELECT count()
             FROM staging.coffee_raw
             WHERE record_inserted_at > (
-                SELECT COALESCE(max(raw_record_inserted_at), toDateTime64('1970-01-01 00:00:00.000', 3, 'Europe/Moscow'))
+                SELECT max(raw_record_inserted_at)
                 FROM storage.coffee_clean
             )
         """,
@@ -68,9 +68,8 @@ with DAG(
                 SELECT COALESCE(max(record_inserted_at), toDateTime64('1970-01-01 00:00:00.000', 3, 'Europe/Moscow')) AS max_raw_inserted_at
                 FROM staging.coffee_raw
                 WHERE record_inserted_at > (
-                    SELECT COALESCE(max(raw_record_inserted_at), toDateTime64('1970-01-01 00:00:00.000', 3, 'Europe/Moscow'))
+                    SELECT max(raw_record_inserted_at)
                     FROM storage.coffee_clean
-
                 )
             """,
             do_xcom_push=True,
