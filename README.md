@@ -70,12 +70,12 @@ docker exec -it kafka-kraft-single /opt/kafka/bin/kafka-topics.sh \
 Создайте два подключения во вкладке Admin → Connections:
 
 ClickHouse (click_test):
->Connection Id: click_test
->Connection Type: ClickHouse
->Host: <ваш_IP>
->Port: 8123
->Login: admin
->Password: admin
+> - Connection Id: click_test
+> - Connection Type: ClickHouse
+> - Host: <ваш_IP>
+> - Port: 8123
+> - Login: admin
+> - Password: admin
 
 
 Apache Kafka (kafka_default), тип Apache Kafka, поле Config Dict:
