@@ -1,11 +1,5 @@
 # Инструкция по запуску
 
-### 1. Подготовка
-
-# Coffee Pod Capsule Prices Data Pipeline
-
-Стенд для потоковой загрузки, валидации и анализа данных о ценах на кофейные капсулы в регионах США с использованием Apache Kafka, Apache Airflow и ClickHouse.
-
 👉🏻 [Подробное описание проекта и отчёт по ЛР8](docs/Итоговый_проект_ЛР8.pdf)
 
 Датасет: [coffee-pod-capsule-prices-raw-dataset-2026](https://huggingface.co/datasets/costinflation/coffee-pod-capsule-prices-raw-dataset-2026)
@@ -17,7 +11,7 @@
 ```bash
 git clone https://github.com/<ВАШ_ЛОГИН>/coffee-pod-data-pipeline.git
 cd coffee-pod-data-pipeline
-
+```
 
 2. Настройка окружения
 В файле .env замените IP-адрес виртуальной машины на свой. Проверить его можно командой:
