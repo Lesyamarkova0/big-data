@@ -1,40 +1,41 @@
 # Инструкция по запуску
 
-👉🏻 [Подробное описание проекта и отчёт по ЛР8](docs/Итоговый_проект_ЛР8.pdf)
+[Подробное описание проекта и отчёт по лабораторной работе 8](Лабораторная работа 8.pdf)
 
 Датасет: [coffee-pod-capsule-prices-raw-dataset-2026](https://huggingface.co/datasets/costinflation/coffee-pod-capsule-prices-raw-dataset-2026)
 
-## Запуск стенда
 
-### 1. Клонируйте репозиторий или скачайте zip-архив вручную
+### 1. Скачивание и запуск стенда
 
 ```bash
-git clone https://github.com/<ВАШ_ЛОГИН>/coffee-pod-data-pipeline.git
-cd coffee-pod-data-pipeline
+Нажмите Code → Download ZIP на странице репозитория
 ```
 
-2. Настройка окружения
-В файле .env замените IP-адрес виртуальной машины на свой. Проверить его можно командой:
+После распаковки перейдите в папку проекта:
 
-bash
+```bash
+cd big-data
+```
+
+В файле `.env` замените IP-адрес виртуальной машины на свой. Проверить его можно командой:
+
+```
 ip a
-(Если файла .env ещё нет, скопируйте его из .env.example.)
+```
 
-Датасет лежит в репозитории в папке data/ (или producer/) в сжатом виде — например, data/coffee_pods.csv.gz. Генератор читает его автоматически. При желании можно распаковать:
-
-bash
-gunzip -c data/coffee_pods.csv.gz > data/coffee_pods.csv
-3. Запуск контейнеров
 Из корня проекта выполните:
 
-bash
-docker compose --env-file .env \
-  -f docker-compose-clickhouse-airflow-kafka-final.yaml up -d --build
+```
+docker compose \
+  -f docker-compose-clickhouse-airflow-kafka-final.yaml up -d 
+```
+
 Проверить состояние контейнеров:
 
 bash
-docker compose --env-file .env \
-  -f docker-compose-clickhouse-airflow-kafka-final.yaml ps
+docker compose \
+  -f docker-compose-clickhouse-airflow-kafka-final.yaml up -d ps
+  
 Убедитесь, что среди запущенных сервисов есть airflow-triggerer — без него задачи с deferrable=True зависнут в статусе deferred.
 
 4. Инициализация ClickHouse
