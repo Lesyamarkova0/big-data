@@ -116,32 +116,28 @@ sudo docker compose -f docker-compose-clickhouse-airflow-kafka.yaml down
 ## Проверка результата
 В DBeaver или через clickhouse-client выполните:
 
-```sql
 -- Баланс по трём слоям: raw = clean + errors
-SELECT 'raw' AS layer, count() AS rows_cnt FROM staging.coffee_raw
-UNION ALL
-SELECT 'clean', count() FROM storage.coffee_clean
-UNION ALL
-SELECT 'errors', count() FROM staging.coffee_errors;
+
+```sql
+SELECT 'raw' AS layer, count() AS cnt FROM staging.coffee_raw
+UNION ALL SELECT 'valid', count() FROM storage.coffee_clean
+UNION ALL SELECT 'errors', count() FROM staging.coffee_errors;
 ```
 
 Распределение ошибок по причинам:
 
 ```sql
-SELECT error_reason, count() AS cnt
-FROM staging.coffee_errors
-GROUP BY error_reason
-ORDER BY cnt DESC;
+SELECT error_reason, count() AS cnt FROM staging.coffee_errors
+GROUP BY error_reason ORDER BY cnt DESC;
 ```
 
 Проверка аналитической витрины через -Merge:
 
 ```sql
 SELECT observed_date, geography_label, product_name,
-       countMerge(observations) AS events,
-       round(avgMerge(average_price), 2) AS avg_price
+    countMerge(observations) AS events,
+    round(avgMerge(average_price),2) AS avg_price
 FROM data_marts.coffee_price_region_day
 GROUP BY observed_date, geography_label, product_name
-ORDER BY observed_date DESC
-LIMIT 10;
+ORDER BY observed_date DESC LIMIT 10;
 ```
