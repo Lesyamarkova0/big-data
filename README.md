@@ -1,7 +1,5 @@
 # Инструкция по запуску
 
-[Отчет по лабораторной работе 8](Лабораторная_работа_8.pdf)
-
 Датасет: [coffee-pod-capsule-prices-raw-dataset-2026](https://huggingface.co/datasets/costinflation/coffee-pod-capsule-prices-raw-dataset-2026)
 
 
