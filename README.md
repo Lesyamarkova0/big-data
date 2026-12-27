@@ -5,17 +5,13 @@
 Датасет: [coffee-pod-capsule-prices-raw-dataset-2026](https://huggingface.co/datasets/costinflation/coffee-pod-capsule-prices-raw-dataset-2026)
 
 
-### 1. Скачивание и запуск стенда
+## 1. Скачивание проекта
 
-```bash
-Нажмите Code → Download ZIP на странице репозитория
-```
-
+На странице репозитория нажмите **Code → Download ZIP** и распакуйте архив.  
 После распаковки перейдите в папку проекта:
 
 ```bash
 cd big-data
-```
 
 В файле `.env` замените IP-адрес виртуальной машины на свой. Проверить его можно командой:
 
@@ -30,35 +26,19 @@ docker compose \
   -f docker-compose-clickhouse-airflow-kafka-final.yaml up -d 
 ```
 
-Проверить состояние контейнеров:
+Проверьте состояние контейнеров:
 
-bash
+```bash
 docker compose \
   -f docker-compose-clickhouse-airflow-kafka-final.yaml up -d ps
-  
-Убедитесь, что среди запущенных сервисов есть airflow-triggerer — без него задачи с deferrable=True зависнут в статусе deferred.
+
+```
 
 4. Инициализация ClickHouse
 Из корня проекта выполните команду, которая запустит скрипт инициализации баз данных, таблиц, представлений, индексов, проекций и витрин:
 
-bash
-docker compose --env-file .env \
-  -f docker-compose-clickhouse-airflow-kafka-final.yaml \
-  exec -T clickhouse-single-node \
-  clickhouse-client --multiquery < sql/init_clickhouse.sql
-(Если DDL разбит на несколько файлов в sql/, выполните их по порядку:)
 
-bash
-for f in sql/01_databases.sql \
-         sql/02_staging_tables.sql \
-         sql/03_staging_views.sql \
-         sql/04_storage_clean.sql \
-         sql/05_marts.sql; do
-  docker compose --env-file .env \
-    -f docker-compose-clickhouse-airflow-kafka-final.yaml \
-    exec -T clickhouse-single-node \
-    clickhouse-client --multiquery < "$f"
-done
+
 5. Создание топика в Kafka
 bash
 docker exec kafka-kraft-single \
@@ -77,8 +57,9 @@ docker exec kafka-kraft-single \
   --bootstrap-server localhost:9092 \
   --describe \
   --topic coffee_pod_capsule_stream
+  
 6. Настройка Airflow
-Перейдите по адресу: http://<ВАШ_IP>:8080
+Перейдите по адресу: http://<ваш_IP>:8080
 
 login: airflow
 
@@ -92,7 +73,7 @@ Connection Id: click_test
 
 Connection Type: ClickHouse
 
-Host: <ВАШ_IP>
+Host: <ваш_IP>
 
 Port: 8123
 
@@ -111,10 +92,10 @@ json
   "security.protocol": "PLAINTEXT",
   "auto.offset.reset": "earliest"
 }
+
 Включите (снимите с паузы) оба DAG-а:
 
 coffee_incremental_etl_dag
-
 coffee_kafka_watcher_dag
 
 7. Отправка данных в Kafka
@@ -124,14 +105,7 @@ bash
 python3 producer/stream_generator.py
 Генератор читает датасет data/coffee_pods.csv (или .csv.gz) и отправляет сообщения в топик coffee_pod_capsule_stream в формате JSONEachRow. Каждое 25-е сообщение — синтаксически битый JSON, каждое 10-е (кроме кратных 25) — бизнес-ошибка (невалидная дата, неположительная цена, пустые обязательные поля и т.п.).
 
-Для демонстрационного или массового прогона можно указать количество строк и паузу между сообщениями в секундах:
 
-bash
-# небольшой поток: 60 сообщений с паузой 0.1 с
-python3 producer/stream_generator.py 60 0.1
-
-# массовая загрузка: 50 000 сообщений без паузы
-python3 producer/stream_generator.py 50000 0
 8. Остановка стенда
 bash
 docker compose --env-file .env \
