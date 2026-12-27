@@ -1,0 +1,20 @@
+# Docker volumes
+airflow/volumes/
+clickhouse/fs/volumes/
+kafka/fs/volumes/
+**/fs/volumes/
+**/volumes/
+
+# Python
+__pycache__/
+*.pyc
+*.pyo
+
+# Airflow
+airflow/logs/
+airflow/.airflow/
+
+# Системные файлы
+.DS_Store
+Thumbs.db
+desktop.ini
